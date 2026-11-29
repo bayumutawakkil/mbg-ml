@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Search, Download, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Download, ChevronLeft, ChevronRight, ThumbsUp, MessageSquareText } from 'lucide-react'
 import { api, fmtNumber, fmtPct } from '../api'
 
-const DOT = {
-  Positif: 'bg-emerald-500',
-  Netral: 'bg-slate-400',
-  Negatif: 'bg-rose-500',
-}
-
-const BADGE = {
-  Positif: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  Netral: 'border-slate-200 bg-slate-100 text-slate-700',
-  Negatif: 'border-rose-200 bg-rose-50 text-rose-700',
+const BADGE_MAP = {
+  Positif: {
+    badge: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    dot: 'bg-emerald-500',
+  },
+  Netral: {
+    badge: 'border-slate-200 bg-slate-100 text-slate-700',
+    dot: 'bg-slate-400',
+  },
+  Negatif: {
+    badge: 'border-rose-200 bg-rose-50 text-rose-700',
+    dot: 'bg-rose-500',
+  },
 }
 
 export default function CommentsTable({ days }) {
@@ -64,139 +67,155 @@ export default function CommentsTable({ days }) {
   }
 
   return (
-    <section className="overflow-hidden rounded-lg border border-[#dce4ee] bg-white">
-      <div className="flex flex-col gap-3 border-b border-[#e4ebf3] bg-[#f8fafd] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-sm font-semibold text-[#102a43]">Arsip Komentar Publik</h2>
-          <p className="mt-0.5 text-xs text-[#627d98]">
-            Telusuri, saring berdasarkan sentimen, dan ekspor komentar terklasifikasi dari SQLite.
-          </p>
+    <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
+      {/* Table Header Controls — Standardized Header */}
+      <div className="flex flex-col gap-3 border-b border-slate-100 bg-white px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <MessageSquareText className="h-4 w-4 text-indigo-500" />
+          <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+            Arsip Opini Publik
+          </h2>
         </div>
 
         <button
           type="button"
           onClick={exportPageCsv}
-          className="inline-flex self-start items-center gap-1.5 rounded-md border border-[#cbd6e2] bg-white px-3 py-1.5 text-xs font-medium text-[#334e68] transition hover:bg-[#f4f8fc] sm:self-auto"
+          className="inline-flex self-start items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 sm:self-auto"
         >
-          <Download className="h-3.5 w-3.5" />
+          <Download className="h-3.5 w-3.5 text-slate-400" />
           Ekspor CSV
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#e4ebf3] bg-[#f4f8fc]/70 px-5 py-3">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#829ab1]" />
+      {/* Filter and Search Bar */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2.5 sm:px-5">
+        <div className="relative min-w-44 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari kata kunci (mis. keracunan, susu, sekolah)..."
-            className="w-full rounded-md border border-[#cbd6e2] bg-white py-1.5 pr-3 pl-8 text-xs text-[#102a43] placeholder:text-[#829ab1] outline-none focus:border-[#3b6998]"
+            placeholder="Cari kata kunci (keracunan, porsi, katering)..."
+            className="w-full rounded-lg border border-slate-200/80 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400"
           />
         </div>
 
-        <select
-          value={sentiment}
-          onChange={(e) => setSentiment(e.target.value)}
-          className="rounded-md border border-[#cbd6e2] bg-white px-2.5 py-1.5 text-xs text-[#334e68] outline-none focus:border-[#3b6998]"
-        >
-          <option value="">Semua sentimen</option>
-          <option value="Positif">Positif</option>
-          <option value="Netral">Netral</option>
-          <option value="Negatif">Negatif</option>
-        </select>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
+          <select
+            value={sentiment}
+            onChange={(e) => setSentiment(e.target.value)}
+            className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-400"
+          >
+            <option value="">Semua Sentimen</option>
+            <option value="Positif">Positif</option>
+            <option value="Netral">Netral</option>
+            <option value="Negatif">Negatif</option>
+          </select>
 
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="rounded-md border border-[#cbd6e2] bg-white px-2.5 py-1.5 text-xs text-[#334e68] outline-none focus:border-[#3b6998]"
-        >
-          <option value="d">Urutkan: Terbaru</option>
-          <option value="l">Urutkan: Likes terbanyak</option>
-          <option value="c">Urutkan: Confidence tertinggi</option>
-        </select>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-400"
+          >
+            <option value="d">Terbaru</option>
+            <option value="l">Likes</option>
+            <option value="c">Confidence</option>
+          </select>
+        </div>
       </div>
 
+      {/* Table Content */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#e4ebf3] bg-[#f4f7fb] text-[11px] text-[#486581] uppercase">
+          <thead className="border-b border-slate-100 bg-slate-50/60 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
             <tr>
-              <th className="px-5 py-2.5 font-medium">Penulis</th>
-              <th className="px-4 py-2.5 font-medium">Komentar</th>
-              <th className="px-4 py-2.5 font-medium">Sentimen</th>
-              <th className="px-4 py-2.5 text-right font-medium">Confidence</th>
-              <th className="px-4 py-2.5 font-medium">Tanggal</th>
-              <th className="px-5 py-2.5 text-right font-medium">Likes</th>
+              <th className="px-5 py-3">Penulis</th>
+              <th className="px-4 py-3">Isi Komentar</th>
+              <th className="px-4 py-3">Sentimen</th>
+              <th className="px-4 py-3 text-right">Confidence</th>
+              <th className="px-4 py-3">Tanggal</th>
+              <th className="px-5 py-3 text-right">Interaksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#eef3f8]">
+          <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-[#829ab1]">
-                  Memuat data komentar...
+                <td colSpan={6} className="px-5 py-10 text-center text-slate-400">
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-indigo-600 animate-ping" />
+                    <span>Memuat komentar...</span>
+                  </div>
                 </td>
               </tr>
             ) : data.items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-[#829ab1]">
-                  Tidak ada komentar yang cocok dengan filter pencarian.
+                <td colSpan={6} className="px-5 py-10 text-center text-slate-400">
+                  Tidak ada komentar yang cocok.
                 </td>
               </tr>
             ) : (
-              data.items.map((row) => (
-                <tr key={row.id} className="transition hover:bg-[#f7fafd]">
-                  <td className="whitespace-nowrap px-5 py-3 font-medium text-[#243b53]">
-                    {row.author || '@anonim'}
-                  </td>
-                  <td className="max-w-xl px-4 py-3 leading-relaxed text-[#334e68]">
-                    {row.comment_asli}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${BADGE[row.sentimen] || 'border-slate-200 bg-slate-50 text-slate-700'}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${DOT[row.sentimen]}`} />
-                      {row.sentimen}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[#486581] tabular-nums">
-                    {fmtPct(row.confidence_pct)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[#627d98] tabular-nums">
-                    {row.published_at ? row.published_at.slice(0, 10) : '-'}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3 text-right font-mono text-[#486581] tabular-nums">
-                    {fmtNumber(row.likes)}
-                  </td>
-                </tr>
-              ))
+              data.items.map((row) => {
+                const badge = BADGE_MAP[row.sentimen] || BADGE_MAP.Netral
+                return (
+                  <tr key={row.id} className="transition-colors hover:bg-slate-50/70">
+                    <td className="whitespace-nowrap px-5 py-3 font-semibold text-slate-800">
+                      {row.author || '@anonim'}
+                    </td>
+                    <td className="max-w-xl px-4 py-3 leading-relaxed text-slate-600">
+                      {row.comment_asli}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${badge.badge}`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+                        {row.sentimen}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium text-slate-600 tabular-nums">
+                      {fmtPct(row.confidence_pct)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-400 tabular-nums">
+                      {row.published_at ? row.published_at.slice(0, 10) : '-'}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-mono font-medium text-slate-700 tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <ThumbsUp className="h-3 w-3 text-slate-400" />
+                        {fmtNumber(row.likes)}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e4ebf3] bg-[#f8fafd] px-5 py-3 text-xs text-[#627d98]">
-        <span className="tabular-nums">
-          Menampilkan halaman <b className="text-[#102a43]">{data.page}</b> dari{' '}
-          <b className="text-[#102a43]">{fmtNumber(data.total_pages)}</b> ({fmtNumber(data.total)}{' '}
-          komentar)
+      {/* Pagination Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-3 text-xs text-slate-500">
+        <span className="tabular-nums text-[11px]">
+          Halaman <b className="font-semibold text-slate-800">{data.page}</b> dari{' '}
+          <b className="font-semibold text-slate-800">{fmtNumber(data.total_pages)}</b> ({fmtNumber(data.total)} data)
         </span>
-        <div className="inline-flex gap-1.5">
+        <div className="inline-flex items-center gap-1.5">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-md border border-[#cbd6e2] bg-white px-2.5 py-1 font-medium text-[#334e68] hover:bg-[#f4f8fc] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Sebelumnya
+            <ChevronLeft className="h-3 w-3" />
+            Prev
           </button>
           <button
             type="button"
             disabled={page >= data.total_pages}
             onClick={() => setPage((p) => p + 1)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#cbd6e2] bg-white px-2.5 py-1 font-medium text-[#334e68] hover:bg-[#f4f8fc] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
-            Berikutnya
-            <ChevronRight className="h-3.5 w-3.5" />
+            Next
+            <ChevronRight className="h-3 w-3" />
           </button>
         </div>
       </div>

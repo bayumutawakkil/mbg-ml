@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { fmtNumber } from '../api'
+import { Hash } from 'lucide-react'
 
 const SENTIMENTS = ['Negatif', 'Positif', 'Netral']
 
-const DOT_COLOR = {
-  Positif: 'bg-[#3b8266]',
-  Netral: 'bg-[#829ab1]',
-  Negatif: 'bg-[#c05664]',
+const THEME_ACCENTS = {
+  Positif: { dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+  Netral: { dot: 'bg-slate-400', bar: 'bg-slate-500' },
+  Negatif: { dot: 'bg-rose-500', bar: 'bg-rose-500' },
 }
 
 export default function TopWordsSection({ topWords = {} }) {
@@ -15,59 +16,55 @@ export default function TopWordsSection({ topWords = {} }) {
   const maxCount = list.length ? list[0].count : 1
   const minCount = list.length ? list[list.length - 1].count : 0
   const cloudList = [...list].sort((a, b) => a.word.localeCompare(b.word))
+  const currentTheme = THEME_ACCENTS[active]
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs">
-      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">Kata Kunci Dominan per Sentimen</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Frekuensi 15 kata teratas setelah normalisasi teks (di luar stopwords umum).
-          </p>
+    <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
+      <div className="flex flex-col gap-2 border-b border-slate-100 bg-white px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <Hash className="h-4 w-4 text-indigo-500" />
+          <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+            Kata Kunci Dominan
+          </h2>
         </div>
 
-        <div className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-100/80 p-1">
+        <div className="inline-flex self-start rounded-lg border border-slate-200/80 bg-slate-100 p-0.5">
           {SENTIMENTS.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setActive(s)}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all duration-150 ${
                 active === s
-                  ? 'bg-white text-blue-600 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <span className={`h-2 w-2 rounded-full ${DOT_COLOR[s]}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${THEME_ACCENTS[s].dot}`} />
               {s}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 divide-y divide-[#e4ebf3] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-        <div className="p-5 lg:col-span-5">
-          <div className="mb-3 text-[11px] font-medium tracking-wider text-[#627d98] uppercase">
-            Peta Kata ({active})
-          </div>
-          <div className="flex min-h-60 flex-wrap content-center items-center justify-center gap-2 rounded-md border border-[#e4ebf3] bg-[#f7fafd] p-4">
+      <div className="grid grid-cols-1 divide-y divide-slate-100 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        {/* Word Cloud View */}
+        <div className="p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-center gap-2 py-4">
             {cloudList.length === 0 ? (
-              <span className="text-xs text-[#829ab1]">Memuat daftar kata...</span>
+              <span className="text-xs text-slate-400">Tidak ada kata kunci.</span>
             ) : (
               cloudList.map((item) => {
-                const ratio = (item.count - minCount) / Math.max(1, maxCount - minCount)
-                const fontSize = (0.78 + ratio * 0.88).toFixed(2)
-                const isPrimary = ratio > 0.65
+                const range = maxCount - minCount || 1
+                const normalized = (item.count - minCount) / range
+                const fontSize = 11 + Math.round(normalized * 13) // 11px to 24px
+                const opacity = 0.5 + normalized * 0.5
                 return (
                   <span
                     key={item.word}
-                    title={`${fmtNumber(item.count)} kemunculan`}
-                    style={{ fontSize: `${fontSize}rem` }}
-                    className={`rounded border px-2.5 py-0.5 font-medium ${
-                      isPrimary
-                        ? 'border-[#cbdaea] bg-[#edf3fa] text-[#102a43]'
-                        : 'border-[#dfe7f0] bg-white text-[#334e68]'
-                    }`}
+                    style={{ fontSize: `${fontSize}px`, opacity }}
+                    className="font-medium tracking-tight text-slate-800 transition hover:scale-110 cursor-default select-none"
+                    title={`${item.word}: ${item.count} kemunculan`}
                   >
                     {item.word}
                   </span>
@@ -75,35 +72,33 @@ export default function TopWordsSection({ topWords = {} }) {
               })
             )}
           </div>
+          <div className="text-center text-[10px] text-slate-400 border-t border-slate-100 pt-2">
+            Ukuran teks sebanding frekuensi kemunculan
+          </div>
         </div>
 
-        <div className="p-5 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between text-[11px] font-medium tracking-wider text-[#627d98] uppercase">
-            <span>Peringkat 15 Kata Teratas</span>
-            <span>Frekuensi</span>
-          </div>
-          <ol className="space-y-2">
-            {list.map((item, idx) => (
-              <li
-                key={item.word}
-                className="grid grid-cols-[24px_124px_1fr_56px] items-center gap-2.5 text-xs"
-              >
-                <span className="font-mono text-[#829ab1] tabular-nums">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span className="truncate font-medium text-[#243b53]">{item.word}</span>
-                <div className="h-1.5 overflow-hidden rounded-full bg-[#edf2f7]">
-                  <div
-                    className="h-full rounded-full bg-[#4c78a8]"
-                    style={{ width: `${(item.count / Math.max(1, maxCount)) * 100}%` }}
-                  />
+        {/* Top Frequency Bar List */}
+        <div className="p-4 sm:p-5 lg:col-span-7">
+          <div className="space-y-2">
+            {list.slice(0, 8).map((item, idx) => {
+              const pct = Math.round((item.count / maxCount) * 100)
+              return (
+                <div key={item.word} className="flex items-center gap-3 text-xs">
+                  <span className="w-4 font-mono text-[11px] text-slate-400 text-right">{idx + 1}</span>
+                  <span className="w-24 truncate font-medium text-slate-700">{item.word}</span>
+                  <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${currentTheme.bar}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="w-12 text-right font-mono text-[11px] font-semibold text-slate-600">
+                    {fmtNumber(item.count)}
+                  </span>
                 </div>
-                <span className="text-right font-mono text-[#486581] tabular-nums">
-                  {fmtNumber(item.count)}
-                </span>
-              </li>
-            ))}
-          </ol>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>
