@@ -21,23 +21,23 @@ export default function TrendChart({ series = [] }) {
   }))
 
   return (
-    <section className="overflow-hidden rounded-lg border border-[#dce4ee] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4ebf3] bg-[#f8fafd] px-5 py-4">
+    <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-[#102a43]">Dinamika Sentimen Harian</h2>
-          <p className="mt-0.5 text-xs text-[#627d98]">
+          <h2 className="text-sm font-bold text-slate-900">Dinamika Sentimen Harian</h2>
+          <p className="mt-0.5 text-xs text-slate-500">
             Volume komentar per hari berdasarkan tanggal publikasi dan klasifikasi model BiLSTM.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs text-[#486581]">
+        <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3.5 bg-[#3b8266]" /> Positif
+            <span className="h-1.5 w-4 rounded-full bg-emerald-500" /> Positif
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3.5 border-t-2 border-dashed border-[#829ab1]" /> Netral
+            <span className="h-1.5 w-4 rounded-full bg-slate-400" /> Netral
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3.5 bg-[#c05664]" /> Negatif
+            <span className="h-1.5 w-4 rounded-full bg-rose-500" /> Negatif
           </span>
         </div>
       </div>

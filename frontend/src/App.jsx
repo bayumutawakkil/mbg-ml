@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, MessageSquareText, SlidersHorizontal, FlaskConical } from 'lucide-react'
+import { BarChart3, MessageSquareText, SlidersHorizontal, FlaskConical, ShieldCheck, Activity } from 'lucide-react'
 import { api } from './api'
 import KpiSection from './components/KpiSection'
 import TrendChart from './components/TrendChart'
@@ -16,37 +16,41 @@ const RANGES = [
 ]
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Ringkasan', icon: BarChart3 },
-  { id: 'predict', label: 'Uji Model', icon: FlaskConical },
+  { id: 'overview', label: 'Ringkasan Eksekutif', icon: BarChart3 },
+  { id: 'predict', label: 'Uji Sentimen Live', icon: FlaskConical },
   { id: 'comments', label: 'Arsip Komentar', icon: MessageSquareText },
-  { id: 'metrics', label: 'Evaluasi Model', icon: SlidersHorizontal },
+  { id: 'metrics', label: 'Evaluasi & Arsitektur', icon: SlidersHorizontal },
 ]
 
 function getTelemetryDisplay(telemetry) {
   if (telemetry.state === 'operational') {
     return {
-      statusText: 'Normal',
-      dotClass: 'bg-[#3b8266]',
+      statusText: 'Sistem Operasional',
+      dotClass: 'bg-emerald-500 shadow-xs shadow-emerald-500/50',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       meta: telemetry.latencyMs ? `${telemetry.latencyMs} ms` : 'Siap',
     }
   }
   if (telemetry.state === 'degraded') {
     return {
-      statusText: 'Terbatas',
-      dotClass: 'bg-[#b7791f]',
+      statusText: 'Layanan Terbatas',
+      dotClass: 'bg-amber-500 shadow-xs shadow-amber-500/50',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
       meta: 'Parsial',
     }
   }
   if (telemetry.state === 'offline') {
     return {
-      statusText: 'Tidak Aktif',
-      dotClass: 'bg-[#c05664]',
-      meta: 'Offline',
+      statusText: 'Server Offline',
+      dotClass: 'bg-rose-500',
+      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+      meta: 'Mati',
     }
   }
   return {
-    statusText: 'Sinkronisasi',
-    dotClass: 'bg-[#627d98]',
+    statusText: 'Sinkronisasi...',
+    dotClass: 'bg-blue-400 animate-pulse',
+    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
     meta: '...',
   }
 }
@@ -133,86 +137,117 @@ export default function App() {
   const statusInfo = getTelemetryDisplay(telemetry)
 
   return (
-    <div className="flex min-h-screen bg-[#f4f7fa] text-slate-800">
-      {/* Desktop Sidebar — Soft Misty Slate-Blue */}
-      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-[#dae3ee] bg-[#ecf1f7] md:flex">
+    <div className="flex min-h-screen bg-slate-50 text-slate-800">
+      {/* Desktop Sidebar — Clean Modern Deep Slate / Royal Blue Accent */}
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-200/90 bg-white md:flex">
         <div>
-          <div className="border-b border-[#dae3ee] px-5 py-5">
-            <div className="text-[10px] font-semibold tracking-widest text-[#486581] uppercase">
-              Analitik Kebijakan
+          {/* Brand Header */}
+          <div className="border-b border-slate-100 px-6 py-5.5">
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/20">
+                <Activity className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold tracking-widest text-blue-600 uppercase">
+                  Kebijakan Publik
+                </span>
+                <h2 className="text-base font-bold tracking-tight text-slate-900 leading-tight">
+                  Sentimen MBG
+                </h2>
+              </div>
             </div>
-            <div className="mt-1 text-base font-semibold tracking-tight text-[#102a43]">
-              Sentimen MBG
-            </div>
-            <div className="mt-0.5 text-[11px] text-[#627d98]">FastText · BiLSTM</div>
+            <p className="mt-2 text-[11px] text-slate-500 leading-relaxed">
+              Observatorium opini publik berbasis Pure FastText &amp; BiLSTM.
+            </p>
           </div>
 
-          <nav className="space-y-1 p-3">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-              const active = activeTab === id
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveTab(id)}
-                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium transition ${
-                    active
-                      ? 'bg-white text-[#102a43] shadow-2xs ring-1 ring-[#d3dfec]'
-                      : 'text-[#486581] hover:bg-white/55 hover:text-[#102a43]'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 ${active ? 'text-[#2b5b84]' : 'text-[#627d98]'}`} />
-                  {label}
-                </button>
-              )
-            })}
-          </nav>
+          {/* Navigation Links */}
+          <div className="p-3">
+            <div className="px-3 py-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              Modul Navigasi
+            </div>
+            <nav className="space-y-1">
+              {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+                const active = activeTab === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveTab(id)}
+                    className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/25 ring-1 ring-blue-600'
+                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
+                    {label}
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
         </div>
 
-        {/* Quiet System Telemetry Reader */}
-        <div className="border-t border-[#dae3ee] p-4">
-          <div className="rounded-md border border-[#d5e0ec] bg-white/75 px-3 py-2.5 text-[11px]">
+        {/* System Telemetry Badge */}
+        <div className="border-t border-slate-100 p-4">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#627d98]">Status Layanan</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#102a43]">
-                <span className={`h-1.5 w-1.5 rounded-full ${statusInfo.dotClass}`} />
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <span className={`h-2 w-2 rounded-full ${statusInfo.dotClass}`} />
                 {statusInfo.statusText}
               </span>
+              <span className="font-mono text-[11px] font-semibold text-slate-500">
+                {statusInfo.meta}
+              </span>
             </div>
-            <div className="mt-1.5 flex items-center justify-between border-t border-[#e6edf5] pt-1.5 text-[10px] text-[#627d98]">
-              <span>{telemetry.modelReady ? 'Engine BiLSTM' : 'Mode Siaga'}</span>
-              <span className="font-mono tabular-nums">{statusInfo.meta}</span>
+            <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-2 text-[10px] text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3 w-3 text-blue-500" />
+                BiLSTM Aktif
+              </span>
+              <span className="font-mono text-slate-600">SQLite Indeks</span>
             </div>
           </div>
-          <p className="mt-2.5 px-0.5 text-[11px] text-[#627d98]">Kelompok 14 · ML Kelas B</p>
+          <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-slate-400">
+            <span>Kelompok 14 · ML Kelas B</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+          </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-[#dde5ef] bg-white/90 backdrop-blur">
+        {/* Top Header Bar */}
+        <header className="sticky top-0 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
             <div>
-              <h1 className="text-base font-semibold tracking-tight text-[#102a43]">
-                {currentNav?.label} — Opini Publik Program MBG
-              </h1>
-              <p className="text-xs text-[#627d98]">
-                Pemantauan sentimen masyarakat berbasis Pure FastText Skip-Gram &amp; BiLSTM
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-bold tracking-tight text-slate-900">
+                  {currentNav?.label}
+                </h1>
+                <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                  Program Makan Bergizi Gratis
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Klasifikasi sentimen publik berbasis Pure FastText Skip-Gram &amp; Bidirectional LSTM
               </p>
             </div>
 
+            {/* Filter Timeframe Buttons */}
             {(activeTab === 'overview' || activeTab === 'comments') && (
-              <div className="inline-flex rounded-md border border-[#d8e2ee] bg-[#eef3f8] p-0.5">
+              <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-1">
                 {RANGES.map((r) => (
                   <button
                     key={r.value}
                     type="button"
                     title={r.full}
                     onClick={() => setDays(r.value)}
-                    className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
                       days === r.value
-                        ? 'bg-white text-[#102a43] shadow-2xs ring-1 ring-[#d3dfec]'
-                        : 'text-[#627d98] hover:text-[#102a43]'
+                        ? 'bg-white text-blue-600 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {r.label}
@@ -222,17 +257,17 @@ export default function App() {
             )}
           </div>
 
-          {/* Mobile Nav Tabs */}
-          <div className="flex gap-1 overflow-x-auto border-t border-[#e2eaf2] bg-[#f4f7fa] px-4 py-2 md:hidden">
+          {/* Mobile Navigation Tabs */}
+          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-slate-50 px-4 py-2 md:hidden">
             {NAV_ITEMS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeTab === id
-                    ? 'bg-[#23486e] text-white'
-                    : 'text-[#486581] hover:bg-[#e4ecf4]'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200'
                 }`}
               >
                 {label}
@@ -241,7 +276,8 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Main Content Body */}
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
           {activeTab === 'overview' && (
             <>
               <KpiSection summary={summary} days={days} />

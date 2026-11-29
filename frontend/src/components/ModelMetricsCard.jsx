@@ -12,9 +12,9 @@ import { fmtNumber, fmtPct } from '../api'
 const CLASSES = ['Negatif', 'Netral', 'Positif']
 
 const DOT = {
-  Positif: 'bg-[#3b8266]',
-  Netral: 'bg-[#829ab1]',
-  Negatif: 'bg-[#c05664]',
+  Positif: 'bg-emerald-500',
+  Netral: 'bg-slate-400',
+  Negatif: 'bg-rose-500',
 }
 
 export default function ModelMetricsCard({ metrics }) {
