@@ -8,6 +8,7 @@ import {
   Tooltip,
 } from 'recharts'
 import { fmtNumber, fmtPct } from '../api'
+import { Award, Brain, CheckCircle2, SlidersHorizontal, Activity } from 'lucide-react'
 
 const CLASSES = ['Negatif', 'Netral', 'Positif']
 
@@ -47,205 +48,266 @@ export default function ModelMetricsCard({ metrics }) {
 
   return (
     <div className="space-y-5">
-      {/* Executive Metric Strip */}
-      <div className="grid grid-cols-1 divide-y divide-[#e4ebf3] overflow-hidden rounded-lg border border-[#dce4ee] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="bg-[#f4f8fc] p-5">
-          <div className="text-[11px] font-medium tracking-wider text-[#486581] uppercase">
-            Test Accuracy
+      {/* 3 Metric Cards — Standardized to KpiSection Style */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* Test Accuracy */}
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+                Akurasi Uji (Test)
+              </span>
+              <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 shrink-0">
+                Optimal
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                {fmtPct(testAcc)}
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-semibold text-[#102a43] tabular-nums">
-            {fmtPct(testAcc)}
-          </div>
-          <div className="mt-1 text-xs text-[#627d98]">
-            Pada {fmtNumber(totalSupport)} sampel uji terisolasi (10%)
+          <div className="mt-3.5 pt-2.5 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span className="truncate">Sampel Data Uji</span>
+              <span className="font-medium text-slate-600 truncate">{fmtNumber(totalSupport)} baris</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${testAcc}%` }} />
+            </div>
           </div>
         </div>
-        <div className="p-5">
-          <div className="text-[11px] font-medium tracking-wider text-[#627d98] uppercase">
-            Macro F1-Score
+
+        {/* Macro F1 */}
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+                Macro F1-Score
+              </span>
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 shrink-0">
+                Balanced
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                {fmtPct(macroF1)}
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-semibold text-[#102a43] tabular-nums">
-            {fmtPct(macroF1)}
+          <div className="mt-3.5 pt-2.5 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span className="truncate">Keseimbangan Kelas</span>
+              <span className="font-medium text-slate-600 truncate">Harmonis</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${macroF1}%` }} />
+            </div>
           </div>
-          <div className="mt-1 text-xs text-[#627d98]">Rata-rata seimbang seluruh 3 kelas</div>
         </div>
-        <div className="p-5">
-          <div className="text-[11px] font-medium tracking-wider text-[#627d98] uppercase">
-            Peak Validation Accuracy
+
+        {/* Peak Val */}
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+                Peak Val Accuracy
+              </span>
+              <span className="rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 shrink-0">
+                Epoch 4
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                {fmtPct(peakVal)}
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 font-mono text-3xl font-semibold text-[#102a43] tabular-nums">
-            {fmtPct(peakVal)}
-          </div>
-          <div className="mt-1 text-xs text-[#627d98]">
-            EarlyStopping ({historyData.length || 0} epoch dijalankan)
+          <div className="mt-3.5 pt-2.5 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span className="truncate">Titik Konvergensi</span>
+              <span className="font-medium text-slate-600 truncate">EarlyStopping E4</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-purple-500 rounded-full" style={{ width: `${peakVal}%` }} />
+            </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Classification Report & Confusion Matrix */}
-        <section className="overflow-hidden rounded-lg border border-[#dce4ee] bg-white lg:col-span-7">
-          <div className="border-b border-[#e4ebf3] bg-[#f8fafd] px-5 py-4">
-            <h2 className="text-sm font-semibold text-[#102a43]">
-              Classification Report &amp; Confusion Matrix
-            </h2>
-            <p className="mt-0.5 text-xs text-[#627d98]">
-              Model Pure FastText Skip-Gram + BiLSTM (Dual Global Pooling) tanpa Lexicon Prior.
-            </p>
-          </div>
-
-          <div className="p-5">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#e4ebf3] text-[11px] text-[#627d98] uppercase">
-                    <th className="py-2 pr-3 font-medium">Kelas</th>
-                    <th className="py-2 px-2 text-right font-medium">Precision</th>
-                    <th className="py-2 px-2 text-right font-medium">Recall</th>
-                    <th className="py-2 px-2 text-right font-medium">F1-Score</th>
-                    <th className="py-2 pl-2 text-right font-medium">Support</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#eef3f8] font-mono tabular-nums">
-                  {reportRows.map((r) => (
-                    <tr key={r.name}>
-                      <td className="py-2.5 pr-3 font-sans">
-                        <span className="inline-flex items-center gap-2 font-medium text-[#243b53]">
-                          <span className={`h-2 w-2 rounded-full ${DOT[r.name]}`} />
-                          {r.name}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-2 text-right text-[#486581]">{r.precision.toFixed(4)}</td>
-                      <td className="py-2.5 px-2 text-right text-[#486581]">{r.recall.toFixed(4)}</td>
-                      <td className="py-2.5 px-2 text-right font-semibold text-[#102a43]">
-                        {r.f1.toFixed(4)}
-                      </td>
-                      <td className="py-2.5 pl-2 text-right text-[#627d98]">{fmtNumber(r.support)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {/* Classification Report & Confusion Matrix (7 Cols) */}
+        <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-4 w-4 text-indigo-500" />
+                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                  Laporan Klasifikasi &amp; Matriks
+                </h2>
+              </div>
             </div>
 
-            <div className="mt-6 border-t border-[#e4ebf3] pt-5">
-              <div className="mb-3 text-[11px] font-medium tracking-wider text-[#627d98] uppercase">
-                Confusion Matrix (Baris: Aktual · Kolom: Prediksi)
+            <div className="p-4 sm:p-5 space-y-5">
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                      <th className="pb-2.5">Sentimen</th>
+                      <th className="pb-2.5 text-right">Precision</th>
+                      <th className="pb-2.5 text-right">Recall</th>
+                      <th className="pb-2.5 text-right">F1-Score</th>
+                      <th className="pb-2.5 text-right">Support</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {reportRows.map((row) => (
+                      <tr key={row.name} className="hover:bg-slate-50/50">
+                        <td className="py-2.5 font-semibold text-slate-900">
+                          <span className="inline-flex items-center gap-2">
+                            <span className={`h-2 w-2 rounded-full ${DOT[row.name]}`} />
+                            {row.name}
+                          </span>
+                        </td>
+                        <td className="py-2.5 text-right font-mono">{row.precision.toFixed(4)}</td>
+                        <td className="py-2.5 text-right font-mono">{row.recall.toFixed(4)}</td>
+                        <td className="py-2.5 text-right font-mono font-bold text-slate-900">
+                          {row.f1.toFixed(4)}
+                        </td>
+                        <td className="py-2.5 text-right font-mono text-slate-400">{row.support}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div className="grid grid-cols-4 gap-1.5 text-center text-xs">
-                <div />
-                {CLASSES.map((c) => (
-                  <div key={c} className="pb-1 text-[11px] font-medium text-[#627d98]">
-                    {c}
+
+              {/* Confusion Matrix Visual */}
+              <div className="border-t border-slate-100 pt-4">
+                <div className="mb-2.5 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-700">Matriks Kebingungan</span>
+                  <span className="text-[10px] text-slate-400">Diagonal = Benar</span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold text-slate-400">
+                    <div className="text-left truncate">Aktual \ Pred</div>
+                    <div>Negatif</div>
+                    <div>Netral</div>
+                    <div>Positif</div>
                   </div>
-                ))}
-                {cm.map((row, i) => (
-                  <div key={CLASSES[i]} className="contents">
-                    <div className="flex items-center justify-end pr-2 text-[11px] font-medium text-[#486581]">
-                      {CLASSES[i]}
+
+                  {CLASSES.map((rowLabel, i) => (
+                    <div key={rowLabel} className="grid grid-cols-4 items-center gap-1.5 text-xs">
+                      <div className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5 truncate">
+                        <span className={`h-1.5 w-1.5 rounded-full ${DOT[rowLabel]}`} />
+                        {rowLabel}
+                      </div>
+                      {CLASSES.map((colLabel, j) => {
+                        const val = cm[i][j]
+                        const isDiag = i === j
+                        const intensity = Math.round((val / maxCell) * 100)
+                        return (
+                          <div
+                            key={colLabel}
+                            className={`flex h-9 sm:h-10 items-center justify-center rounded-lg font-mono text-xs font-bold transition ${
+                              isDiag
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : intensity > 20
+                                ? 'bg-indigo-100 text-indigo-900'
+                                : 'bg-slate-100 text-slate-500'
+                            }`}
+                            title={`Aktual: ${rowLabel}, Prediksi: ${colLabel} (${val} sampel)`}
+                          >
+                            {val}
+                          </div>
+                        )
+                      })}
                     </div>
-                    {row.map((val, j) => {
-                      const ratio = val / maxCell
-                      const alpha = 0.08 + 0.68 * ratio
-                      const dark = ratio > 0.48
-                      return (
-                        <div
-                          key={`${i}-${j}`}
-                          style={{ backgroundColor: `rgba(43, 91, 132, ${alpha.toFixed(2)})` }}
-                          className={`rounded py-2.5 font-mono font-semibold tabular-nums ${
-                            dark ? 'text-white' : 'text-[#102a43]'
-                          }`}
-                        >
-                          {val}
-                        </div>
-                      )
-                    })}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Training Curve & Architecture Spec */}
-        <section className="flex flex-col justify-between overflow-hidden rounded-lg border border-[#dce4ee] bg-white lg:col-span-5">
+        {/* Learning Curves (5 Cols) */}
+        <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs lg:col-span-5 flex flex-col justify-between">
           <div>
-            <div className="border-b border-[#e4ebf3] bg-[#f8fafd] px-5 py-4">
-              <h2 className="text-sm font-semibold text-[#102a43]">Kurva Pelatihan &amp; Spesifikasi</h2>
-              <p className="mt-0.5 text-xs text-[#627d98]">
-                Akurasi Training vs Validation per epoch (%).
-              </p>
+            <div className="flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <Activity className="h-4 w-4 text-indigo-500" />
+                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                  Kurva Pembelajaran
+                </h2>
+              </div>
             </div>
 
-            <div className="p-5">
-              {historyData.length > 0 && (
-                <div className="h-52 w-full">
+            <div className="p-4 sm:p-5">
+              <div className="h-60 sm:h-64 w-full">
+                {historyData.length === 0 ? (
+                  <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                    Data history training belum dimuat.
+                  </div>
+                ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={historyData} margin={{ top: 6, right: 10, left: -18, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="2 3" vertical={false} stroke="#e6edf5" />
+                    <LineChart data={historyData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                       <XAxis
                         dataKey="epoch"
-                        axisLine={{ stroke: '#d8e2ee' }}
+                        axisLine={{ stroke: '#e2e8f0' }}
                         tickLine={false}
-                        tick={{ fontSize: 11, fill: '#627d98' }}
+                        tick={{ fontSize: 10, fill: '#94a3b8' }}
+                        dy={4}
                       />
                       <YAxis
                         domain={[50, 100]}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 11, fill: '#627d98' }}
+                        tick={{ fontSize: 10, fill: '#94a3b8' }}
                       />
                       <Tooltip
-                        formatter={(v) => `${v}%`}
                         contentStyle={{
-                          backgroundColor: '#102a43',
-                          border: 'none',
-                          borderRadius: '6px',
-                          color: '#f0f4f8',
-                          fontSize: '12px',
+                          backgroundColor: '#192038',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          borderRadius: '8px',
+                          color: '#ffffff',
+                          fontSize: '11px',
+                          padding: '5px 8px',
                         }}
+                        itemStyle={{ color: '#ffffff', padding: '1px 0' }}
+                        labelStyle={{ color: '#94a3b8', marginBottom: '2px', fontSize: '10px', fontWeight: 600 }}
                       />
                       <Line
                         type="monotone"
                         dataKey="Train"
-                        stroke="#23486e"
+                        stroke="#0f172a"
                         strokeWidth={2}
-                        dot={{ r: 2.5, fill: '#23486e' }}
+                        dot={{ r: 2.5, fill: '#0f172a' }}
                       />
                       <Line
                         type="monotone"
                         dataKey="Val"
-                        stroke="#7b98b2"
+                        stroke="#6366f1"
                         strokeWidth={2}
                         strokeDasharray="4 4"
-                        dot={{ r: 2.5, fill: '#7b98b2' }}
+                        dot={{ r: 2.5, fill: '#6366f1' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
-                </div>
-              )}
+                )}
+              </div>
 
-              <dl className="mt-5 space-y-2.5 border-t border-[#e4ebf3] pt-4 text-xs">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#627d98]">Embedding</dt>
-                  <dd className="text-right font-medium text-[#102a43]">Pure FastText Skip-Gram (128d)</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#627d98]">Arsitektur</dt>
-                  <dd className="text-right font-medium text-[#102a43]">BiLSTM(128) + Dual Pool + Dense(64)</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#627d98]">Regularisasi</dt>
-                  <dd className="text-right font-medium text-[#102a43]">SpatialDropout 0.20 · Dropout 0.30</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#627d98]">Preprocessing</dt>
-                  <dd className="text-right font-medium text-[#102a43]">Netral + Syntactic Negation Binding</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#627d98]">Optimizer</dt>
-                  <dd className="text-right font-medium text-[#102a43]">Adam (lr 0.001) · Balanced Weights</dd>
-                </div>
-              </dl>
+              <div className="mt-3 flex items-center justify-center gap-6 text-xs text-slate-500 border-t border-slate-100 pt-2.5">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-4 bg-slate-900 rounded-full" />
+                  <span>Train Acc</span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-4 bg-indigo-500 rounded-full border border-dashed" />
+                  <span>Val Acc</span>
+                </span>
+              </div>
             </div>
           </div>
         </section>

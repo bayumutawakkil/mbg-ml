@@ -1,69 +1,37 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, MessageSquareText, SlidersHorizontal, FlaskConical, ShieldCheck, Activity } from 'lucide-react'
+import {
+  BarChart3,
+  MessageSquareText,
+  SlidersHorizontal,
+  FlaskConical,
+  Activity,
+} from 'lucide-react'
 import { api } from './api'
 import KpiSection from './components/KpiSection'
 import TrendChart from './components/TrendChart'
+import SentimentDonutCard from './components/SentimentDonutCard'
 import TopWordsSection from './components/TopWordsSection'
 import LivePredictCard from './components/LivePredictCard'
 import ModelMetricsCard from './components/ModelMetricsCard'
 import CommentsTable from './components/CommentsTable'
 
 const RANGES = [
-  { label: '7H', full: '7 hari terakhir', value: 7 },
-  { label: '14H', full: '14 hari terakhir', value: 14 },
-  { label: '30H', full: '30 hari terakhir', value: 30 },
-  { label: 'Semua', full: 'Seluruh data', value: 0 },
+  { label: '7H', value: 7 },
+  { label: '14H', value: 14 },
+  { label: '30H', value: 30 },
+  { label: 'Semua', value: 0 },
 ]
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Ringkasan Eksekutif', icon: BarChart3 },
-  { id: 'predict', label: 'Uji Sentimen Live', icon: FlaskConical },
-  { id: 'comments', label: 'Arsip Komentar', icon: MessageSquareText },
-  { id: 'metrics', label: 'Evaluasi & Arsitektur', icon: SlidersHorizontal },
+  { id: 'overview', label: 'Ringkasan Eksekutif', shortLabel: 'Ringkasan', icon: BarChart3 },
+  { id: 'predict', label: 'Uji Sentimen Live', shortLabel: 'Uji Live', icon: FlaskConical },
+  { id: 'comments', label: 'Arsip Komentar', shortLabel: 'Arsip', icon: MessageSquareText },
+  { id: 'metrics', label: 'Evaluasi Model', shortLabel: 'Evaluasi', icon: SlidersHorizontal },
 ]
-
-function getTelemetryDisplay(telemetry) {
-  if (telemetry.state === 'operational') {
-    return {
-      statusText: 'Sistem Operasional',
-      dotClass: 'bg-emerald-500 shadow-xs shadow-emerald-500/50',
-      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      meta: telemetry.latencyMs ? `${telemetry.latencyMs} ms` : 'Siap',
-    }
-  }
-  if (telemetry.state === 'degraded') {
-    return {
-      statusText: 'Layanan Terbatas',
-      dotClass: 'bg-amber-500 shadow-xs shadow-amber-500/50',
-      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
-      meta: 'Parsial',
-    }
-  }
-  if (telemetry.state === 'offline') {
-    return {
-      statusText: 'Server Offline',
-      dotClass: 'bg-rose-500',
-      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
-      meta: 'Mati',
-    }
-  }
-  return {
-    statusText: 'Sinkronisasi...',
-    dotClass: 'bg-blue-400 animate-pulse',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
-    meta: '...',
-  }
-}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview')
   const [days, setDays] = useState(0)
-  const [telemetry, setTelemetry] = useState({
-    state: 'syncing',
-    latencyMs: null,
-    modelReady: false,
-    dbReady: false,
-  })
   const [summary, setSummary] = useState(null)
   const [trend, setTrend] = useState([])
   const [topWords, setTopWords] = useState({})
@@ -71,58 +39,13 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    const checkHealth = () => {
-      api
-        .getHealth()
-        .then((res) => {
-          if (!active) return
-          const fullReady = Boolean(res.model_loaded && res.db_exists)
-          setTelemetry({
-            state: fullReady ? 'operational' : 'degraded',
-            latencyMs: res.latencyMs,
-            modelReady: Boolean(res.model_loaded),
-            dbReady: Boolean(res.db_exists),
-          })
-        })
-        .catch(() => {
-          if (!active) return
-          setTelemetry({
-            state: 'offline',
-            latencyMs: null,
-            modelReady: false,
-            dbReady: false,
-          })
-        })
-    }
-
-    checkHealth()
-    const interval = setInterval(checkHealth, 30000)
-    return () => {
-      active = false
-      clearInterval(interval)
-    }
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    const t0 = performance.now()
     Promise.all([api.getSummary(days), api.getTrend(days || 30)])
       .then(([sumData, trendData]) => {
         if (!active) return
-        const elapsed = Math.max(1, Math.round(performance.now() - t0))
         setSummary(sumData)
         setTrend(trendData.series || [])
-        setTelemetry((prev) =>
-          prev.state === 'offline' || prev.state === 'syncing'
-            ? { state: 'operational', latencyMs: elapsed, modelReady: true, dbReady: true }
-            : prev,
-        )
       })
-      .catch(() => {
-        if (active) {
-          setTelemetry((prev) => ({ ...prev, state: 'offline' }))
-        }
-      })
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -134,37 +57,26 @@ export default function App() {
   }, [])
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab)
-  const statusInfo = getTelemetryDisplay(telemetry)
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-800">
-      {/* Desktop Sidebar — Clean Modern Deep Slate / Royal Blue Accent */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-200/90 bg-white md:flex">
+    <div className="flex min-h-screen bg-[#F4F7FB] text-slate-800 antialiased font-sans">
+      {/* Desktop Sidebar — Clean & Consistent */}
+      <aside className="hidden w-60 shrink-0 flex-col bg-[#192038] text-slate-300 md:flex shadow-lg shadow-slate-900/10">
         <div>
           {/* Brand Header */}
-          <div className="border-b border-slate-100 px-6 py-5.5">
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/20">
-                <Activity className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold tracking-widest text-blue-600 uppercase">
-                  Kebijakan Publik
-                </span>
-                <h2 className="text-base font-bold tracking-tight text-slate-900 leading-tight">
-                  Sentimen MBG
-                </h2>
-              </div>
+          <div className="flex items-center gap-3 px-5 py-4.5 border-b border-white/10">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+              <Activity className="h-4.5 w-4.5" />
             </div>
-            <p className="mt-2 text-[11px] text-slate-500 leading-relaxed">
-              Observatorium opini publik berbasis Pure FastText &amp; BiLSTM.
-            </p>
+            <span className="text-sm font-bold tracking-tight text-white">
+              Sentimen MBG
+            </span>
           </div>
 
-          {/* Navigation Links */}
-          <div className="p-3">
-            <div className="px-3 py-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              Modul Navigasi
+          {/* Navigation Items */}
+          <div className="px-3 py-4">
+            <div className="px-3 pb-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              Menu Utama
             </div>
             <nav className="space-y-1">
               {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
@@ -174,80 +86,80 @@ export default function App() {
                     key={id}
                     type="button"
                     onClick={() => setActiveTab(id)}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-xs font-semibold transition-all ${
+                    className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition-all duration-150 ${
                       active
-                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/25 ring-1 ring-blue-600'
-                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/30'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
-                    {label}
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-colors ${
+                        active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                      }`}
+                    />
+                    <span className="truncate">{label}</span>
                   </button>
                 )
               })}
             </nav>
           </div>
         </div>
-
-        {/* System Telemetry Badge */}
-        <div className="border-t border-slate-100 p-4">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                <span className={`h-2 w-2 rounded-full ${statusInfo.dotClass}`} />
-                {statusInfo.statusText}
-              </span>
-              <span className="font-mono text-[11px] font-semibold text-slate-500">
-                {statusInfo.meta}
-              </span>
-            </div>
-            <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-2 text-[10px] text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3 text-blue-500" />
-                BiLSTM Aktif
-              </span>
-              <span className="font-mono text-slate-600">SQLite Indeks</span>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-slate-400">
-            <span>Kelompok 14 · ML Kelas B</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-          </div>
-        </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Header Bar */}
-        <header className="sticky top-0 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-slate-900">
-                  {currentNav?.label}
-                </h1>
-                <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                  Program Makan Bergizi Gratis
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                Klasifikasi sentimen publik berbasis Pure FastText Skip-Gram &amp; Bidirectional LSTM
-              </p>
-            </div>
+        {/* Sticky Header — Consistent Height & Padding */}
+        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+          {/* Desktop Top Bar */}
+          <div className="hidden md:flex mx-auto max-w-7xl items-center justify-between gap-4 px-6 py-3.5 sm:px-8">
+            <h1 className="text-sm font-bold tracking-tight text-slate-900">
+              {currentNav?.label}
+            </h1>
 
-            {/* Filter Timeframe Buttons */}
+            {/* Timeframe Filter Buttons */}
             {(activeTab === 'overview' || activeTab === 'comments') && (
-              <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-1">
+              <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 border border-slate-200/60 shadow-xs">
                 {RANGES.map((r) => (
                   <button
                     key={r.value}
                     type="button"
-                    title={r.full}
                     onClick={() => setDays(r.value)}
-                    className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all duration-150 ${
                       days === r.value
-                        ? 'bg-white text-blue-600 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-indigo-600 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Top App Bar */}
+          <div className="flex md:hidden items-center justify-between px-4 py-2.5 bg-white border-b border-slate-150">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+                <Activity className="h-4 w-4" />
+              </div>
+              <span className="text-xs font-bold tracking-tight text-slate-900">
+                {currentNav?.shortLabel || 'Sentimen MBG'}
+              </span>
+            </div>
+
+            {/* Mobile Timeframe Selector */}
+            {(activeTab === 'overview' || activeTab === 'comments') && (
+              <div className="inline-flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 border border-slate-200/60">
+                {RANGES.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    onClick={() => setDays(r.value)}
+                    className={`rounded px-2 py-1 text-[11px] font-semibold transition ${
+                      days === r.value
+                        ? 'bg-white text-indigo-600 shadow-xs'
+                        : 'text-slate-500'
                     }`}
                   >
                     {r.label}
@@ -258,32 +170,48 @@ export default function App() {
           </div>
 
           {/* Mobile Navigation Tabs */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-slate-50 px-4 py-2 md:hidden">
-            {NAV_ITEMS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  activeTab === id
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="flex gap-1.5 overflow-x-auto px-3.5 py-2 md:hidden bg-[#192038] scrollbar-none">
+            {NAV_ITEMS.map(({ id, shortLabel, icon: Icon }) => {
+              const active = activeTab === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    active
+                      ? 'bg-indigo-600 text-white shadow-xs font-semibold'
+                      : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{shortLabel}</span>
+                </button>
+              )
+            })}
           </div>
         </header>
 
-        {/* Main Content Body */}
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Content Body with Unified Spacing & Standard Container */}
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
           {activeTab === 'overview' && (
-            <>
+            <div className="space-y-5">
+              {/* Row 1: 4 Metric Cards */}
               <KpiSection summary={summary} days={days} />
-              <TrendChart series={trend} />
+
+              {/* Row 2: 2-Column Section (Trend Chart 8 Cols + Donut Widget 4 Cols) */}
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+                <div className="lg:col-span-8">
+                  <TrendChart series={trend} />
+                </div>
+                <div className="lg:col-span-4">
+                  <SentimentDonutCard summary={summary} />
+                </div>
+              </div>
+
+              {/* Row 3: Top Words Section */}
               <TopWordsSection topWords={topWords} />
-            </>
+            </div>
           )}
 
           {activeTab === 'predict' && <LivePredictCard />}
