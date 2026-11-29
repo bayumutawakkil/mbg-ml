@@ -57,17 +57,7 @@ export default function LivePredictCard() {
       const item = data?.items?.[0]
       if (item?.comment_asli) {
         setText(item.comment_asli)
-        setResult({
-          sentimen: item.sentimen,
-          confidence_pct: item.confidence_pct,
-          probabilities: {
-            Negatif: item.sentimen === 'Negatif' ? item.confidence_pct : Math.round((100 - item.confidence_pct) / 2),
-            Netral: item.sentimen === 'Netral' ? item.confidence_pct : Math.round((100 - item.confidence_pct) / 4),
-            Positif: item.sentimen === 'Positif' ? item.confidence_pct : Math.round((100 - item.confidence_pct) / 4),
-          },
-          tokens: item.tokens_count || Math.min(30, item.comment_asli.split(/\s+/).length),
-          text_clean: item.comment_clean || item.comment_asli,
-        })
+        setResult(null)
       }
     } catch {
       setError('Gagal memuat sampel acak.')
@@ -82,8 +72,18 @@ export default function LivePredictCard() {
     setLoading(true)
     setError('')
     try {
-      const res = await api.predict(text)
-      setResult(res)
+      const res = await api.predictSingle(text.trim())
+      const rawProbs = res.probabilitas || res.probabilities
+      const probabilities = rawProbs
+        ? Object.fromEntries(
+            ['Positif', 'Netral', 'Negatif'].map((cat) => {
+              const val = Number(rawProbs[cat] || 0)
+              const pct = val <= 1 ? val * 100 : val
+              return [cat, Number(pct.toFixed(1))]
+            }),
+          )
+        : null
+      setResult({ ...res, probabilities })
     } catch (err) {
       setError(err.message || 'Gagal melakukan prediksi.')
     } finally {
@@ -107,19 +107,28 @@ export default function LivePredictCard() {
   }
 
   function downloadBatchResult() {
-    if (!batchResult?.results?.length) return
-    const header = 'id,comment,sentimen,confidence_pct\n'
-    const rows = batchResult.results
-      .map((r, i) => `${i + 1},"${String(r.comment).replace(/"/g, '""')}",${r.sentimen},${r.confidence_pct}`)
+    const items = batchResult?.items || batchResult?.results || []
+    if (!items.length) return
+    const header = 'id,teks_asli,teks_bersih,sentimen,confidence_pct,prob_negatif,prob_netral,prob_positif\n'
+    const rows = items
+      .map((r, i) => {
+        const asli = String(r.teks_asli ?? r.comment ?? '').replace(/"/g, '""')
+        const bersih = String(r.teks_bersih ?? '').replace(/"/g, '""')
+        return `${i + 1},"${asli}","${bersih}",${r.sentimen},${r.confidence_pct},${r.prob_negatif ?? ''},${r.prob_netral ?? ''},${r.prob_positif ?? ''}`
+      })
       .join('\n')
     const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'hasil_prediksi_batch.csv'
+    a.download = 'hasil_prediksi_batch_mbg.csv'
     a.click()
     URL.revokeObjectURL(url)
   }
+
+  const batchItems = batchResult?.items || batchResult?.results || []
+  const batchTotal = batchResult?.total_predicted ?? batchResult?.total_processed ?? batchItems.length
+  const batchCounts = batchResult?.summary || batchResult?.counts || {}
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -300,7 +309,7 @@ export default function LivePredictCard() {
             {batchResult && (
               <div className="mt-4 rounded-lg border border-slate-200/80 bg-slate-50/50 p-3.5">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mb-2">
-                  <span>{fmtNumber(batchResult.total_processed)} baris diproses</span>
+                  <span>{fmtNumber(batchTotal)} baris diproses</span>
                   <button
                     type="button"
                     onClick={downloadBatchResult}
@@ -313,15 +322,15 @@ export default function LivePredictCard() {
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="rounded bg-emerald-50 p-1.5 text-emerald-800">
                     <div className="text-[10px]">Positif</div>
-                    <div className="font-mono font-bold">{batchResult.counts?.Positif || 0}</div>
+                    <div className="font-mono font-bold">{fmtNumber(batchCounts.Positif || 0)}</div>
                   </div>
                   <div className="rounded bg-slate-100 p-1.5 text-slate-800">
                     <div className="text-[10px]">Netral</div>
-                    <div className="font-mono font-bold">{batchResult.counts?.Netral || 0}</div>
+                    <div className="font-mono font-bold">{fmtNumber(batchCounts.Netral || 0)}</div>
                   </div>
                   <div className="rounded bg-rose-50 p-1.5 text-rose-800">
                     <div className="text-[10px]">Negatif</div>
-                    <div className="font-mono font-bold">{batchResult.counts?.Negatif || 0}</div>
+                    <div className="font-mono font-bold">{fmtNumber(batchCounts.Negatif || 0)}</div>
                   </div>
                 </div>
               </div>
