@@ -1,0 +1,80 @@
+{
+  "tfidf_logistic_regression": {
+    "test_accuracy": 0.7513,
+    "classification_report": {
+      "Negatif": {
+        "precision": 0.781431334622824,
+        "recall": 0.7829457364341085,
+        "f1-score": 0.782187802516941,
+        "support": 516.0
+      },
+      "Netral": {
+        "precision": 0.6232876712328768,
+        "recall": 0.7,
+        "f1-score": 0.6594202898550725,
+        "support": 260.0
+      },
+      "Positif": {
+        "precision": 0.8144927536231884,
+        "recall": 0.7433862433862434,
+        "f1-score": 0.7773167358229599,
+        "support": 378.0
+      },
+      "accuracy": 0.7512998266897747,
+      "macro avg": {
+        "precision": 0.7397372531596297,
+        "recall": 0.7421106599401172,
+        "f1-score": 0.7396416093983245,
+        "support": 1154.0
+      },
+      "weighted avg": {
+        "precision": 0.7566305234449656,
+        "recall": 0.7512998266897747,
+        "f1-score": 0.7529323289446614,
+        "support": 1154.0
+      }
+    }
+  },
+  "tfidf_svm": {
+    "test_accuracy": 0.7704,
+    "classification_report": {
+      "Negatif": {
+        "precision": 0.7818181818181819,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.8067542213883677,
+        "support": 516.0
+      },
+      "Netral": {
+        "precision": 0.689795918367347,
+        "recall": 0.65,
+        "f1-score": 0.6693069306930693,
+        "support": 260.0
+      },
+      "Positif": {
+        "precision": 0.807799442896936,
+        "recall": 0.7671957671957672,
+        "f1-score": 0.7869742198100407,
+        "support": 378.0
+      },
+      "accuracy": 0.770363951473137,
+      "macro avg": {
+        "precision": 0.7598045143608217,
+        "recall": 0.7501763668430336,
+        "f1-score": 0.754345123963826,
+        "support": 1154.0
+      },
+      "weighted avg": {
+        "precision": 0.7695955892623343,
+        "recall": 0.770363951473137,
+        "f1-score": 0.7693078295535452,
+        "support": 1154.0
+      }
+    }
+  },
+  "comparison": {
+    "tfidf_svm_test_accuracy": 0.7704,
+    "tfidf_lr_test_accuracy": 0.7513,
+    "fasttext_bilstm_test_accuracy": 0.8241,
+    "best_baseline": "TF-IDF + SVM"
+  }
+}
