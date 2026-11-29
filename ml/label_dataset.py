@@ -27,6 +27,9 @@ from ml.text_preprocessing import (
     clean_text_basic,
 )
 
+# ==============================================================================
+# 1. KONFIGURASI PATH & ATURAN KATA KUNCI BAHASA
+# ==============================================================================
 DATASET_DIR = os.path.join(BASE_DIR, 'sentimen mbg dataset')
 KAMUS_DIR = os.path.join(BASE_DIR, 'kamus')
 DEFAULT_OUTPUT_PATH = os.path.join(DATASET_DIR, 'dataset_labeled.csv')
@@ -54,6 +57,9 @@ IRONY_TRIGGERS = STRONG_NEGATIVE_WORDS | {
 }
 
 
+# ==============================================================================
+# 2. MUAT & STERILKAN KAMUS LEKSIKON (HAPUS OVERLAP & KATA NEGASI)
+# ==============================================================================
 def load_lexicon_dictionaries(kamus_dir: str = KAMUS_DIR) -> tuple[set[str], set[str]]:
     """Memuat kamus kata positif dan negatif serta membersihkan overlap & kata negasi."""
     pos_path = os.path.join(kamus_dir, 'positive.txt')
@@ -80,6 +86,9 @@ def load_lexicon_dictionaries(kamus_dir: str = KAMUS_DIR) -> tuple[set[str], set
 POSITIVE_WORDS, NEGATIVE_WORDS = load_lexicon_dictionaries(KAMUS_DIR)
 
 
+# ==============================================================================
+# 3. UTILITAS BAHASA: KUPAS IMBUHAN, IKAT NEGASI & REKONSTRUKSI TEKS
+# ==============================================================================
 @lru_cache(maxsize=30000)
 def get_word_polarity(word: str) -> int:
     """Mengembalikan polaritas kata (+1 Positif, -1 Negatif, 0 Netral) dengan fallback pemotongan imbuhan."""
@@ -142,6 +151,9 @@ def reconstruct_text_for_labeling(row: pd.Series) -> str:
     return bind_negations_for_labeling(" ".join(kept_words))
 
 
+# ==============================================================================
+# 4. MESIN SKORING SENTIMEN BERBOBOT (KONTRAS, PENGUAT, NEGASI, SARKASME)
+# ==============================================================================
 def score_sentiment_lexicon(text: str) -> str:
     """Memberikan label sentimen ('Negatif', 'Netral', 'Positif') berbasis leksikon berbobot."""
     if not isinstance(text, str):
@@ -196,6 +208,9 @@ def score_sentiment_lexicon(text: str) -> str:
     return 'Netral'
 
 
+# ==============================================================================
+# 5. GABUNG 3 DATASET MENTAH, KONVERSI TANGGAL, DEDUPLIKASI & FILTER TOPIK
+# ==============================================================================
 MBG_TOPIC_REGEX = r'\b(?:mbg|makan|bergizi|gizi|gratis|katering|dapur|porsi|menu|keracunan|basi|siswa|sekolah|susu|anggaran|program)\b'
 OFFTOPIC_TIO_REGEX = r'\b(?:tio|tyo|bem|ugm|mahasiswa|ketua)\b'
 
@@ -310,6 +325,9 @@ def load_and_merge_raw_datasets(
     return df_gabung
 
 
+# ==============================================================================
+# 6. EKSEKUSI PELABELAN, BUANG JEJAK KAMUS, EKSPOR CSV & ARGUMEN CLI
+# ==============================================================================
 def run_labeling(
     output_path: str = DEFAULT_OUTPUT_PATH,
     drop_offtopic_tio: bool = True,

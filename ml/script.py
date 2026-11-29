@@ -55,6 +55,7 @@ os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
 @dataclass(frozen=True)
 class Config:
+    # --- Path Dataset & Artefak Output ---
     dataset_dir: str = os.path.join(BASE_DIR, 'sentimen mbg dataset')
     labeled_dataset_path: str = os.path.join(BASE_DIR, 'sentimen mbg dataset', 'dataset_labeled.csv')
     artifacts_dir: str = ARTIFACTS_DIR
@@ -66,9 +67,19 @@ class Config:
     history_plot_path: str = os.path.join(ARTIFACTS_DIR, 'training_history.png')
     cm_plot_path: str = os.path.join(ARTIFACTS_DIR, 'confusion_matrix.png')
 
+    # --- Hyperparameter Tokenisasi & Pure FastText Subword Embedding ---
     vocab_size: int = 30000
-    embedding_dim: int = 128
     max_len: int = 80
+    embedding_dim: int = 128
+    ft_window: int = 5
+    ft_min_count: int = 1
+    ft_sg: int = 1          # 1 = Skip-Gram, 0 = CBOW
+    ft_min_n: int = 3
+    ft_max_n: int = 6
+    ft_workers: int = 4
+    ft_epochs: int = 15
+
+    # --- Hyperparameter Arsitektur & Training BiLSTM ---
     bilstm_units: int = 128
     spatial_dropout: float = 0.20
     dropout_rate: float = 0.30
@@ -170,7 +181,8 @@ def build_fasttext_embedding_matrix(
     tokenizer: Tokenizer,
     vocab_size: int,
     embedding_dim: int,
-    seed: int = 42
+    seed: int = 42,
+    cfg: Config = CFG,
 ) -> np.ndarray:
     """
     Membangun matriks bobot FastText Subword (Skip-Gram) murni dari data latih X_train,
@@ -179,18 +191,18 @@ def build_fasttext_embedding_matrix(
     embedding_matrix = np.zeros((vocab_size, embedding_dim), dtype=np.float32)
 
     if GENSIM_AVAILABLE:
-        print("Melatih model Pure FastText Subword (Skip-Gram sg=1) pada X_train...")
+        print(f"Melatih model Pure FastText Subword (sg={cfg.ft_sg}) pada X_train...")
         sentences = [str(t).split() for t in X_train_text]
         ft_model = FastText(
             sentences=sentences,
             vector_size=embedding_dim,
-            window=5,
-            min_count=1,
-            sg=1,
-            min_n=3,
-            max_n=6,
-            workers=4,
-            epochs=15,
+            window=cfg.ft_window,
+            min_count=cfg.ft_min_count,
+            sg=cfg.ft_sg,
+            min_n=cfg.ft_min_n,
+            max_n=cfg.ft_max_n,
+            workers=cfg.ft_workers,
+            epochs=cfg.ft_epochs,
             seed=seed
         )
         for word, idx in tokenizer.word_index.items():
@@ -250,7 +262,7 @@ def prepare_datasets_and_embeddings(df: pd.DataFrame, cfg: Config = CFG) -> dict
 
     actual_vocab_size = min(cfg.vocab_size, len(tokenizer.word_index) + 1)
     embedding_matrix = build_fasttext_embedding_matrix(
-        X_train_text, tokenizer, actual_vocab_size, cfg.embedding_dim, seed=cfg.random_state
+        X_train_text, tokenizer, actual_vocab_size, cfg.embedding_dim, seed=cfg.random_state, cfg=cfg
     )
 
     return {
