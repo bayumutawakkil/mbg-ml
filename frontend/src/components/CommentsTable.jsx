@@ -3,9 +3,15 @@ import { Search, Download, ChevronLeft, ChevronRight } from 'lucide-react'
 import { api, fmtNumber, fmtPct } from '../api'
 
 const DOT = {
-  Positif: 'bg-[#3b8266]',
-  Netral: 'bg-[#829ab1]',
-  Negatif: 'bg-[#c05664]',
+  Positif: 'bg-emerald-500',
+  Netral: 'bg-slate-400',
+  Negatif: 'bg-rose-500',
+}
+
+const BADGE = {
+  Positif: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  Netral: 'border-slate-200 bg-slate-100 text-slate-700',
+  Negatif: 'border-rose-200 bg-rose-50 text-rose-700',
 }
 
 export default function CommentsTable({ days }) {
@@ -146,7 +152,7 @@ export default function CommentsTable({ days }) {
                     {row.comment_asli}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#243b53]">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${BADGE[row.sentimen] || 'border-slate-200 bg-slate-50 text-slate-700'}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${DOT[row.sentimen]}`} />
                       {row.sentimen}
                     </span>

@@ -17,28 +17,28 @@ export default function TopWordsSection({ topWords = {} }) {
   const cloudList = [...list].sort((a, b) => a.word.localeCompare(b.word))
 
   return (
-    <section className="overflow-hidden rounded-lg border border-[#dce4ee] bg-white">
-      <div className="flex flex-col gap-3 border-b border-[#e4ebf3] bg-[#f8fafd] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[#102a43]">Kata Kunci Dominan per Sentimen</h2>
-          <p className="mt-0.5 text-xs text-[#627d98]">
+          <h2 className="text-sm font-bold text-slate-900">Kata Kunci Dominan per Sentimen</h2>
+          <p className="mt-0.5 text-xs text-slate-500">
             Frekuensi 15 kata teratas setelah normalisasi teks (di luar stopwords umum).
           </p>
         </div>
 
-        <div className="inline-flex self-start rounded-md border border-[#d8e2ee] bg-[#eef3f8] p-0.5">
+        <div className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-100/80 p-1">
           {SENTIMENTS.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setActive(s)}
-              className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
                 active === s
-                  ? 'bg-white text-[#102a43] shadow-2xs ring-1 ring-[#d3dfec]'
-                  : 'text-[#627d98] hover:text-[#102a43]'
+                  ? 'bg-white text-blue-600 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${DOT_COLOR[s]}`} />
+              <span className={`h-2 w-2 rounded-full ${DOT_COLOR[s]}`} />
               {s}
             </button>
           ))}

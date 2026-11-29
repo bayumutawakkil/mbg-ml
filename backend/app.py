@@ -158,12 +158,14 @@ def health_check():
 
 @app.get("/api/summary")
 def get_summary(days: int = Query(0, description="Filter N hari terakhir (0 = Semua data)")):
-    """Mengambil total komentar dan distribusi sentimen (Positif, Netral, Negatif)."""
+    """Mengambil total komentar, distribusi sentimen, Net Sentiment Score (NSS), rata-rata confidence, dan breakdown platform."""
     with get_db_connection() as conn:
         date_sql, params = build_date_filter_clause(conn, days)
+        
+        # 1. Distribusi Sentimen
         rows = conn.execute(
             f"""
-            SELECT sentimen_prediksi AS sentimen, COUNT(*) AS jumlah
+            SELECT sentimen_prediksi AS sentimen, COUNT(*) AS jumlah, AVG(likes) AS avg_likes, SUM(likes) AS total_likes
             FROM comments
             WHERE 1=1 {date_sql}
             GROUP BY sentimen_prediksi
@@ -171,20 +173,79 @@ def get_summary(days: int = Query(0, description="Filter N hari terakhir (0 = Se
             params,
         ).fetchall()
 
+        # 2. Rata-rata Confidence Model
+        conf_row = conn.execute(
+            f"""
+            SELECT AVG(confidence_pct) AS avg_conf,
+                   SUM(CASE WHEN confidence_pct >= 80.0 THEN 1 ELSE 0 END) AS high_conf_count
+            FROM comments
+            WHERE 1=1 {date_sql}
+            """,
+            params,
+        ).fetchone()
+
+        # 3. Breakdown Platform (YouTube vs X/Twitter)
+        source_rows = conn.execute(
+            f"""
+            SELECT 
+                CASE 
+                    WHEN sumber LIKE '%twitter%' THEN 'Twitter/X'
+                    ELSE 'YouTube'
+                END AS platform,
+                COUNT(*) AS count
+            FROM comments
+            WHERE 1=1 {date_sql}
+            GROUP BY platform
+            """,
+            params,
+        ).fetchall()
+
     counts = {"Positif": 0, "Netral": 0, "Negatif": 0}
+    likes_by_sent = {"Positif": 0, "Netral": 0, "Negatif": 0}
     for r in rows:
-        if r["sentimen"] in counts:
-            counts[r["sentimen"]] = int(r["jumlah"])
+        sent = r["sentimen"]
+        if sent in counts:
+            counts[sent] = int(r["jumlah"])
+            likes_by_sent[sent] = round(float(r["avg_likes"] or 0), 1)
 
     total = sum(counts.values())
+    pct_pos = round((counts["Positif"] / total * 100), 2) if total > 0 else 0.0
+    pct_net = round((counts["Netral"] / total * 100), 2) if total > 0 else 0.0
+    pct_neg = round((counts["Negatif"] / total * 100), 2) if total > 0 else 0.0
+    nss = round(pct_pos - pct_neg, 2)
+
+    avg_conf = round(float(conf_row["avg_conf"] or 0.0), 1) if conf_row else 0.0
+    high_conf_pct = round((conf_row["high_conf_count"] / total * 100), 1) if (conf_row and total > 0) else 0.0
+
+    platforms = {"YouTube": 0, "Twitter/X": 0}
+    for sr in source_rows:
+        p_name = sr["platform"]
+        if p_name in platforms:
+            platforms[p_name] = int(sr["count"])
+
     return {
         "total": total,
         "days": days,
         "counts": counts,
         "percentages": {
-            k: round((v / total * 100), 2) if total > 0 else 0.0
-            for k, v in counts.items()
+            "Positif": pct_pos,
+            "Netral": pct_net,
+            "Negatif": pct_neg,
         },
+        "net_sentiment_score": nss,
+        "avg_confidence": avg_conf,
+        "high_confidence_pct": high_conf_pct,
+        "platforms": {
+            "YouTube": {
+                "count": platforms["YouTube"],
+                "pct": round(platforms["YouTube"] / total * 100, 1) if total > 0 else 0.0,
+            },
+            "Twitter": {
+                "count": platforms["Twitter/X"],
+                "pct": round(platforms["Twitter/X"] / total * 100, 1) if total > 0 else 0.0,
+            },
+        },
+        "likes_by_sentiment": likes_by_sent,
     }
 
 
