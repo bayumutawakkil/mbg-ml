@@ -11,6 +11,7 @@ import KpiSection from './components/KpiSection'
 import TrendChart from './components/TrendChart'
 import SentimentDonutCard from './components/SentimentDonutCard'
 import TopWordsSection from './components/TopWordsSection'
+import RecommendationSection from './components/RecommendationSection'
 import LivePredictCard from './components/LivePredictCard'
 import ModelMetricsCard from './components/ModelMetricsCard'
 import CommentsTable from './components/CommentsTable'
@@ -212,6 +213,14 @@ export default function App() {
 
               {/* Row 3: Top Words Section */}
               <TopWordsSection topWords={topWords} />
+
+              {/* Row 4: Dynamic Policy Recommendations */}
+              <RecommendationSection
+                summary={summary}
+                topWords={topWords}
+                trend={trend}
+                days={days}
+              />
             </div>
           )}
 
