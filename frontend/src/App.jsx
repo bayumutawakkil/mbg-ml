@@ -4,9 +4,9 @@ import {
   MessageSquareText,
   SlidersHorizontal,
   FlaskConical,
-  Activity,
 } from 'lucide-react'
 import { api } from './api'
+import BrandLogo from './components/BrandLogo'
 import KpiSection from './components/KpiSection'
 import TrendChart from './components/TrendChart'
 import SentimentDonutCard from './components/SentimentDonutCard'
@@ -64,13 +64,16 @@ export default function App() {
       <aside className="hidden w-60 shrink-0 flex-col bg-[#192038] text-slate-300 md:flex shadow-lg shadow-slate-900/10">
         <div>
           {/* Brand Header */}
-          <div className="flex items-center gap-3 px-5 py-4.5 border-b border-white/10">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
-              <Activity className="h-4.5 w-4.5" />
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+            <BrandLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
+            <div className="min-w-0">
+              <div className="text-sm font-bold tracking-tight text-white leading-tight">
+                Sentimen MBG
+              </div>
+              <div className="text-[10px] font-medium text-slate-400 truncate">
+                Analitik Opini Publik
+              </div>
             </div>
-            <span className="text-sm font-bold tracking-tight text-white">
-              Sentimen MBG
-            </span>
           </div>
 
           {/* Navigation Items */}
@@ -140,9 +143,7 @@ export default function App() {
           {/* Mobile Top App Bar */}
           <div className="flex md:hidden items-center justify-between px-4 py-2.5 bg-white border-b border-slate-150">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
-                <Activity className="h-4 w-4" />
-              </div>
+              <BrandLogo className="h-7 w-7 shrink-0" />
               <span className="text-xs font-bold tracking-tight text-slate-900">
                 {currentNav?.shortLabel || 'Sentimen MBG'}
               </span>
