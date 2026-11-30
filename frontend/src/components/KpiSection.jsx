@@ -1,11 +1,5 @@
 import { fmtNumber } from '../api'
-import {
-  TrendingDown,
-  TrendingUp,
-  MessageSquare,
-  ShieldCheck,
-  Share2,
-} from 'lucide-react'
+import { MessageSquare, Share2 } from 'lucide-react'
 
 export default function KpiSection({ summary, days }) {
   const total = summary?.total || 0
@@ -22,69 +16,61 @@ export default function KpiSection({ summary, days }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {/* Card 1: Total Comments */}
-      <div className="rounded-xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+      <div className="flex flex-col justify-between rounded-xl border border-[#D4E8F2] bg-white p-4 sm:p-5">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#5C7D9B]">
               Total Komentar
             </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF6FB] text-[#005A9C]">
               <MessageSquare className="h-3.5 w-3.5" />
             </div>
           </div>
           <div className="mt-2.5">
-            <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+            <span className="font-mono text-xl font-bold tracking-tight text-[#1B365D] tabular-nums sm:text-2xl">
               {fmtNumber(total)}
             </span>
           </div>
         </div>
-        <div className="mt-3.5 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span className="truncate">Cakupan Data</span>
-            <span className="font-medium text-slate-600 truncate">{days > 0 ? `${days} Hari` : 'Semua'}</span>
+        <div className="mt-3 border-t border-[#E6F2F8] pt-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#5C7D9B]">
+            <span>Rentang</span>
+            <span className="font-semibold text-[#1B365D]">{days > 0 ? `${days} Hari` : 'Semua'}</span>
           </div>
-          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-500 rounded-full" style={{ width: '100%' }} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FA]">
+            <div className="h-full rounded-full bg-[#005A9C]" style={{ width: '100%' }} />
           </div>
         </div>
       </div>
 
-      {/* Card 2: Net Sentiment Score (NSS) */}
-      <div className="rounded-xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+      {/* Card 2: Net Sentiment Score */}
+      <div className="flex flex-col justify-between rounded-xl border border-[#D4E8F2] bg-white p-4 sm:p-5">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#5C7D9B]">
               Net Sentiment
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
-                isNssPositive
-                  ? 'text-emerald-700 bg-emerald-50'
-                  : 'text-rose-700 bg-rose-50'
-              }`}
-            >
-              {isNssPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-              {isNssPositive ? 'Surplus' : 'Defisit'}
             </span>
           </div>
           <div className="mt-2.5">
             <span
-              className={`font-mono text-xl sm:text-2xl font-bold tracking-tight tabular-nums ${
-                isNssPositive ? 'text-emerald-600' : 'text-rose-600'
+              className={`font-mono text-xl font-bold tracking-tight tabular-nums sm:text-2xl ${
+                isNssPositive ? 'text-[#2B8A78]' : 'text-[#C85A68]'
               }`}
             >
               {isNssPositive ? `+${nss}%` : `${nss}%`}
             </span>
           </div>
         </div>
-        <div className="mt-3.5 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span className="truncate">Pos vs Neg</span>
-            <span className="font-medium text-slate-600 truncate">{pcts.Positif}% / {pcts.Negatif}%</span>
+        <div className="mt-3 border-t border-[#E6F2F8] pt-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#5C7D9B]">
+            <span>Pos / Neg</span>
+            <span className="font-semibold text-[#1B365D]">
+              {pcts.Positif}% / {pcts.Negatif}%
+            </span>
           </div>
-          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FA]">
             <div
-              className={`h-full rounded-full ${isNssPositive ? 'bg-emerald-500' : 'bg-rose-500'}`}
+              className={`h-full rounded-full ${isNssPositive ? 'bg-[#2B8A78]' : 'bg-[#C85A68]'}`}
               style={{ width: `${Math.min(100, Math.abs(nss) * 2)}%` }}
             />
           </div>
@@ -92,63 +78,62 @@ export default function KpiSection({ summary, days }) {
       </div>
 
       {/* Card 3: Model Confidence */}
-      <div className="rounded-xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+      <div className="flex flex-col justify-between rounded-xl border border-[#D4E8F2] bg-white p-4 sm:p-5">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#5C7D9B]">
               Confidence
-            </span>
-            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">
-              82,4% Acc
             </span>
           </div>
           <div className="mt-2.5">
-            <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+            <span className="font-mono text-xl font-bold tracking-tight text-[#1B365D] tabular-nums sm:text-2xl">
               {avgConf}%
             </span>
           </div>
         </div>
-        <div className="mt-3.5 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span className="truncate">Yakin &ge;80%</span>
-            <span className="font-medium text-slate-600 truncate">90,2%</span>
+        <div className="mt-3 border-t border-[#E6F2F8] pt-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#5C7D9B]">
+            <span>Akurasi Uji</span>
+            <span className="font-semibold text-[#1B365D]">82,4%</span>
           </div>
-          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${avgConf}%` }} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FA]">
+            <div className="h-full rounded-full bg-[#60C1E5]" style={{ width: `${avgConf}%` }} />
           </div>
         </div>
       </div>
 
-      {/* Card 4: Platform Breakdown */}
-      <div className="rounded-xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+      {/* Card 4: Platform */}
+      <div className="flex flex-col justify-between rounded-xl border border-[#D4E8F2] bg-white p-4 sm:p-5">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#5C7D9B]">
               Platform
             </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 shrink-0">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF6FB] text-[#005A9C]">
               <Share2 className="h-3.5 w-3.5" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between font-mono text-xs sm:text-sm font-bold text-slate-800">
+          <div className="mt-2.5 flex items-baseline justify-between font-mono text-xs font-bold text-[#1B365D] sm:text-sm">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500" />
+              <span className="h-2 w-2 rounded-full bg-[#005A9C]" />
               YT {platforms.YouTube?.pct || 74}%
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-sky-500" />
+              <span className="h-2 w-2 rounded-full bg-[#60C1E5]" />
               X {platforms.Twitter?.pct || 26}%
             </span>
           </div>
         </div>
-        <div className="mt-3.5 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span className="truncate">Rasio Data</span>
-            <span className="font-medium text-slate-600 truncate">{fmtNumber(platforms.YouTube?.count)} / {fmtNumber(platforms.Twitter?.count)}</span>
+        <div className="mt-3 border-t border-[#E6F2F8] pt-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#5C7D9B]">
+            <span>Jumlah</span>
+            <span className="truncate font-semibold text-[#1B365D]">
+              {fmtNumber(platforms.YouTube?.count)} / {fmtNumber(platforms.Twitter?.count)}
+            </span>
           </div>
-          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
-            <div className="h-full bg-rose-500" style={{ width: `${platforms.YouTube?.pct || 74.2}%` }} />
-            <div className="h-full bg-sky-500" style={{ width: `${platforms.Twitter?.pct || 25.8}%` }} />
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FA]">
+            <div className="h-full bg-[#005A9C]" style={{ width: `${platforms.YouTube?.pct || 74.2}%` }} />
+            <div className="h-full bg-[#60C1E5]" style={{ width: `${platforms.Twitter?.pct || 25.8}%` }} />
           </div>
         </div>
       </div>
