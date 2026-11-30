@@ -17,13 +17,21 @@ const BADGE_MAP = {
   },
 }
 
-export default function CommentsTable({ days }) {
-  const [q, setQ] = useState('')
-  const [sentiment, setSentiment] = useState('')
-  const [sort, setSort] = useState('d')
+export default function CommentsTable({ days, initialFilter = null }) {
+  const [q, setQ] = useState(initialFilter?.q || '')
+  const [sentiment, setSentiment] = useState(initialFilter?.sentiment || '')
+  const [sort, setSort] = useState(initialFilter?.sort || 'd')
   const [page, setPage] = useState(1)
   const [data, setData] = useState({ total: 0, page: 1, total_pages: 1, items: [] })
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!initialFilter) return
+    setQ(initialFilter.q ?? '')
+    setSentiment(initialFilter.sentiment ?? '')
+    if (initialFilter.sort) setSort(initialFilter.sort)
+    setPage(1)
+  }, [initialFilter?.nonce])
 
   useEffect(() => {
     setPage(1)

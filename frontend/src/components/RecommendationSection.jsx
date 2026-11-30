@@ -5,71 +5,9 @@ import {
   ThumbsUp,
   Activity,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react'
 import { fmtNumber, fmtPct } from '../api'
-
-// Filter kata generik nama program agar chip menampilkan topik spesifik yang bermakna
-const TOPIC_NOISE_WORDS = new Set([
-  'makan',
-  'makanan',
-  'gratis',
-  'bergizi',
-  'gizi',
-  'mbg',
-  'program',
-  'siang',
-  'prabowo',
-  'gibran',
-  'pak',
-  'bapak',
-  'presiden',
-  'indonesia',
-  'ini',
-  'itu',
-  'yang',
-  'dan',
-  'untuk',
-  'tidak',
-  'bisa',
-  'ada',
-  'sudah',
-  'jadi',
-  'buat',
-  'sama',
-  'juga',
-  'kalau',
-  'kalo',
-  'saja',
-  'aja',
-  'harus',
-  'mau',
-  'lebih',
-  'sangat',
-  'banget',
-  'banyak',
-  'semua',
-  'masih',
-  'orang',
-])
-
-function getSpecificKeywords(list = [], limit = 4) {
-  const filtered = list
-    .filter((item) => {
-      const w = String(item?.word || '').toLowerCase().trim()
-      return w.length > 2 && !TOPIC_NOISE_WORDS.has(w)
-    })
-    .slice(0, limit)
-    .map((item) => item.word)
-
-  // Jika setelah filter kurang dari 2 kata, ambil fallback dari daftar asli selain nama program inti
-  if (filtered.length < 2) {
-    return list
-      .filter((item) => !['makan', 'gratis', 'mbg', 'program', 'siang'].includes(String(item?.word || '').toLowerCase()))
-      .slice(0, limit)
-      .map((item) => item.word)
-  }
-  return filtered
-}
 
 function getTimeframeLabel(days) {
   if (!days || days === 0) return 'Seluruh Data'
@@ -85,7 +23,12 @@ function formatShortDate(dateStr) {
   return `${Number(parts[2])} ${months[m] || parts[1]} ${parts[0]}`
 }
 
-export default function RecommendationSection({ summary, topWords = {}, trend = [], days = 0 }) {
+export default function RecommendationSection({
+  summary,
+  trend = [],
+  days = 0,
+  onExploreTopic,
+}) {
   if (!summary) {
     return (
       <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
@@ -112,9 +55,6 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
       : Number((pctPos - pctNeg).toFixed(1))
 
   const isNegativeDominant = nss < 0
-  const negWords = getSpecificKeywords(topWords.Negatif, 4)
-  const posWords = getSpecificKeywords(topWords.Positif, 4)
-  const netWords = getSpecificKeywords(topWords.Netral, 4)
 
   // Deteksi puncak lonjakan negatif dari data tren live
   const peakNegDay = trend.reduce((best, cur) => {
@@ -162,9 +102,14 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
       action: isNegativeDominant
         ? 'Lakukan inspeksi mendadak kualitas makanan & distribusi dapur SPPG, serta buka transparansi anggaran untuk meredam kritik publik.'
         : 'Lanjutkan pengawasan rutin dapur penyedia dan tanggapi keluhan terisolasi sebelum berkembang menjadi isu viral.',
-      chips: negWords,
-      chipLabel: 'Isu yang sering dikeluhkan:',
-      chipStyle: 'bg-rose-50 text-rose-700 border-rose-200/80',
+      chipLabel: 'Telusuri tema keluhan:',
+      chipStyle: 'bg-rose-50 text-rose-700 border-rose-200/80 hover:bg-rose-100 hover:border-rose-300',
+      topics: [
+        { label: 'Keamanan Pangan & Keracunan', filter: { sentiment: 'Negatif', q: 'keracunan', sort: 'l' } },
+        { label: 'Anggaran & Risiko Korupsi', filter: { sentiment: 'Negatif', q: 'korupsi', sort: 'l' } },
+        { label: 'Kualitas & Makanan Basi', filter: { sentiment: 'Negatif', q: 'basi', sort: 'l' } },
+        { label: 'Prioritas Gaji Guru', filter: { sentiment: 'Negatif', q: 'guru', sort: 'l' } },
+      ],
     },
     {
       id: 'education',
@@ -174,11 +119,16 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
       iconBg: 'bg-indigo-50 text-indigo-600',
       stakeholder: 'Tim Humas & Komunikasi Publik',
       title: 'Susun FAQ & Sosialisasi Teknis dari Kelas Netral',
-      finding: `Sebanyak ${fmtPct(pctNet)} (${fmtNumber(counts.Netral)} komentar) bersentimen Netral — umumnya berisi pertanyaan teknis, jadwal, dan permintaan kejelasan informasi.`,
-      action: 'Rangkum pertanyaan yang paling sering muncul di Arsip Komentar (filter Netral) menjadi infografis & FAQ resmi yang disebarkan ke sekolah dan media sosial.',
-      chips: netWords,
-      chipLabel: 'Topik pertanyaan/netral:',
-      chipStyle: 'bg-slate-100 text-slate-700 border-slate-200',
+      finding: `Sebanyak ${fmtPct(pctNet)} (${fmtNumber(counts.Netral)} komentar) bersentimen Netral — banyak memuat pertanyaan jadwal, sasaran sekolah, dan kejelasan informasi teknis.`,
+      action: 'Rangkum pertanyaan yang paling sering muncul menjadi infografis & FAQ resmi untuk disebarkan ke sekolah dan media sosial.',
+      chipLabel: 'Telusuri tema pertanyaan:',
+      chipStyle: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/80 hover:border-slate-300',
+      topics: [
+        { label: 'Jadwal & Penyaluran', filter: { sentiment: 'Netral', q: 'jadwal', sort: 'd' } },
+        { label: 'Sasaran Sekolah & Siswa', filter: { sentiment: 'Netral', q: 'sekolah', sort: 'd' } },
+        { label: 'Menu & Standar Gizi', filter: { sentiment: 'Netral', q: 'menu', sort: 'd' } },
+        { label: 'Mekanisme Anggaran', filter: { sentiment: 'Netral', q: 'anggaran', sort: 'd' } },
+      ],
     },
     {
       id: 'reinforce',
@@ -190,9 +140,14 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
       title: 'Perkuat & Replikasi Praktik Terbaik Program',
       finding: `Dukungan Positif mencapai ${fmtPct(pctPos)} (${fmtNumber(counts.Positif)} komentar), menunjukkan masyarakat merasakan manfaat langsung bagi siswa dan keluarga.`,
       action: 'Publikasikan kisah sukses sekolah percontohan, libatkan UMKM katering lokal, dan evaluasi rutin masukan orang tua menggunakan fitur unggah Batch CSV.',
-      chips: posWords,
-      chipLabel: 'Aspek yang diapresiasi:',
-      chipStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      chipLabel: 'Telusuri tema apresiasi:',
+      chipStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300',
+      topics: [
+        { label: 'Gizi & Kesehatan Anak', filter: { sentiment: 'Positif', q: 'gizi', sort: 'l' } },
+        { label: 'Bantu Ekonomi Keluarga', filter: { sentiment: 'Positif', q: 'bantu', sort: 'l' } },
+        { label: 'Pencegahan Stunting', filter: { sentiment: 'Positif', q: 'stunting', sort: 'l' } },
+        { label: 'Dukungan UMKM Lokal', filter: { sentiment: 'Positif', q: 'umkm', sort: 'l' } },
+      ],
     },
     {
       id: 'channel',
@@ -202,25 +157,22 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
       iconBg: 'bg-sky-50 text-sky-600',
       stakeholder: 'Tim Monitoring Media Sosial',
       title: `Prioritaskan Respon Cepat di ${dominantPlatform}`,
-      finding: `${dominantPlatform} menyumbang ${fmtPct(dominantPlatformPct)} dari total percakapan publik${
+      finding: `${dominantPlatform} menyumbang ${fmtPct(dominantPlatformPct)} dari total percakapan publik (YouTube ${fmtPct(ytPct)} · Twitter/X ${fmtPct(twPct)})${
         peakNegDay && Number(peakNegDay.Negatif || 0) > 0
-          ? `, dengan puncak keluhan harian tercatat pada ${formatShortDate(peakNegDay.date)} (${fmtNumber(peakNegDay.Negatif)} komentar negatif)`
+          ? `, dengan puncak keluhan harian pada ${formatShortDate(peakNegDay.date)} (${fmtNumber(peakNegDay.Negatif)} komentar negatif)`
           : ''
       }${
         hasLiveLikes
           ? `. Rata-rata interaksi tertinggi ada pada sentimen ${topLikesEntry[0]} (${Number(topLikesEntry[1]).toFixed(1)} likes)`
           : ''
       }.`,
-      action: `Fokuskan tim respon cepat pada kolom komentar ${dominantPlatform} dan pantau tab Arsip Komentar (urutkan Likes terbanyak) untuk merespons keluhan yang paling viral.`,
-      chips: [
-        `YouTube ${fmtPct(ytPct)}`,
-        `Twitter/X ${fmtPct(twPct)}`,
-        ...(peakNegDay && Number(peakNegDay.Negatif || 0) > 0
-          ? [`Puncak Negatif: ${formatShortDate(peakNegDay.date)}`]
-          : []),
+      action: `Fokuskan tim respon cepat pada kolom komentar ${dominantPlatform} dan tanggapi lebih dulu keluhan dengan jumlah Likes terbanyak agar tidak memicu eskalasi.`,
+      chipLabel: 'Akses cepat arsip viral:',
+      chipStyle: 'bg-sky-50 text-sky-700 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300',
+      topics: [
+        { label: 'Keluhan Paling Viral (Likes)', filter: { sentiment: 'Negatif', q: '', sort: 'l' } },
+        { label: 'Apresiasi Paling Viral (Likes)', filter: { sentiment: 'Positif', q: '', sort: 'l' } },
       ],
-      chipLabel: 'Indikator kanal:',
-      chipStyle: 'bg-sky-50 text-sky-700 border-sky-200/80',
     },
   ]
 
@@ -301,18 +253,24 @@ export default function RecommendationSection({ summary, topWords = {}, trend = 
                 </div>
               </div>
 
-              {/* Chips */}
-              {rec.chips.length > 0 && (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200/60 pt-2.5">
-                  <span className="text-[10px] font-medium text-slate-400">{rec.chipLabel}</span>
-                  {rec.chips.map((chip) => (
-                    <span
-                      key={chip}
-                      className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${rec.chipStyle}`}
-                    >
-                      {chip}
-                    </span>
-                  ))}
+              {/* Clickable Topic Chips */}
+              {rec.topics?.length > 0 && (
+                <div className="mt-3 border-t border-slate-200/60 pt-2.5">
+                  <div className="mb-1.5 text-[10px] font-medium text-slate-400">{rec.chipLabel}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {rec.topics.map((topic) => (
+                      <button
+                        key={topic.label}
+                        type="button"
+                        onClick={() => onExploreTopic?.(topic.filter)}
+                        title={`Klik untuk melihat komentar asli terkait "${topic.label}" di Arsip Komentar`}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${rec.chipStyle}`}
+                      >
+                        <span>{topic.label}</span>
+                        <ExternalLink className="h-2.5 w-2.5 opacity-65" />
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </article>

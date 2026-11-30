@@ -33,10 +33,17 @@ const NAV_ITEMS = [
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview')
   const [days, setDays] = useState(0)
+  const [commentFilter, setCommentFilter] = useState(null)
   const [summary, setSummary] = useState(null)
   const [trend, setTrend] = useState([])
   const [topWords, setTopWords] = useState({})
   const [metrics, setMetrics] = useState(null)
+
+  function handleExploreTopic(filter) {
+    setCommentFilter({ ...filter, nonce: Date.now() })
+    setActiveTab('comments')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   useEffect(() => {
     let active = true
@@ -217,15 +224,15 @@ export default function App() {
               {/* Row 4: Dynamic Policy Recommendations */}
               <RecommendationSection
                 summary={summary}
-                topWords={topWords}
                 trend={trend}
                 days={days}
+                onExploreTopic={handleExploreTopic}
               />
             </div>
           )}
 
           {activeTab === 'predict' && <LivePredictCard />}
-          {activeTab === 'comments' && <CommentsTable days={days} />}
+          {activeTab === 'comments' && <CommentsTable days={days} initialFilter={commentFilter} />}
           {activeTab === 'metrics' && <ModelMetricsCard metrics={metrics} />}
         </main>
       </div>
