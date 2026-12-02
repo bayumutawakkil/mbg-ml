@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react'
 import { api, fmtNumber, fmtPct } from '../api'
+import BatchInsightDashboard from './BatchInsightDashboard'
 
 const SAMPLE_PROMPTS = [
   { label: 'Apresiasi', text: 'Program makan bergizi gratis sangat membantu kebutuhan nutrisi anak sekolah di daerah kami.' },
@@ -116,7 +117,8 @@ export default function LivePredictCard() {
   const batchCounts = batchResult?.summary || batchResult?.counts || {}
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Single Live Inference */}
       <section className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#D4E8F2] bg-white lg:col-span-7">
         <div>
@@ -304,6 +306,16 @@ export default function LivePredictCard() {
           </div>
         </div>
       </section>
+      </div>
+
+      {/* Dynamic Batch Insight Dashboard (muncul otomatis setelah prediksi batch) */}
+      {batchResult && (
+        <BatchInsightDashboard
+          batchResult={batchResult}
+          onDownload={downloadBatchResult}
+          onReset={() => setBatchResult(null)}
+        />
+      )}
     </div>
   )
 }
